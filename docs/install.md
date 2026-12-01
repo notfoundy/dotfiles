@@ -6,13 +6,13 @@ stay public, or the kickstart needs a `%pre` writing `/etc/ostree/auth.json`.
 
 ## 1. Build the ISO
 
-Download `Fedora-Everything-netinst-x86_64-44-*.iso` from
+Download `Fedora-Everything-netinst-x86_64-45-*.iso` from
 [fedoraproject.org/everything/download](https://fedoraproject.org/everything/download) into the
 repository root, then embed the kickstart so that every boot entry loads it:
 
 ```bash
-podman run --rm -v "$PWD":/work:z -w /work registry.fedoraproject.org/fedora:44 sh -c \
-  'dnf -y install lorax && mkksiso --ks image/install.ks Fedora-Everything-netinst-x86_64-44-*.iso dotfiles-install.iso'
+podman run --rm -v "$PWD":/work:z -w /work registry.fedoraproject.org/fedora:45 sh -c \
+  'dnf -y install lorax && mkksiso --ks image/install.ks Fedora-Everything-netinst-x86_64-45-*.iso dotfiles-install.iso'
 ```
 
 ## 2. Write it to a USB stick

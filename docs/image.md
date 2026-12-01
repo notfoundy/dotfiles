@@ -1,11 +1,11 @@
 # Bootc image
 
-Built on `quay.io/fedora/fedora-bootc:44`, which ships no desktop:
+Built on `quay.io/fedora/fedora-bootc:45`, which ships no desktop:
 
 - `image/packages/*.txt`: official Fedora repositories plus 1Password's. No COPR.
 - `image/files/etc/dnf/libdnf5.conf.d/90-excludes.conf`: packages dnf must never install, at
   build time and on the machine. A package that hard-requires one fails the build.
-- Built from source, each by its own Containerfile, because Fedora 44 lacks them:
+- Built from source, each by its own Containerfile, because Fedora 45 lacks them:
   Hyprland and its libraries (`image/hyprland/`), Ghostty (`image/ghostty/`), Noctalia Greeter
   (`image/noctalia-greeter/`). The image only copies their installed files and runtime package
   list: no build dependency reaches the system.

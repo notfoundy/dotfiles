@@ -10,7 +10,7 @@ neovim
 nnn
 ripgrep
 tar
-tealdeer
+tldr
 tokei
 unzip
 zoxide

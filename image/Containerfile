@@ -1,4 +1,4 @@
-ARG FEDORA_VERSION=44
+ARG FEDORA_VERSION=45
 ARG HYPRLAND_IMAGE=localhost/hyprland-build
 ARG GHOSTTY_IMAGE=localhost/ghostty-build
 ARG NOCTALIA_GREETER_IMAGE=localhost/noctalia-greeter-build
