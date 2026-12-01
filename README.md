@@ -71,7 +71,7 @@ The update timer stages new images, applied at reboot (`bootc rollback` to go ba
 | [Installing](docs/install.md)    | ISO, Anaconda, the kickstart                |
 | [Desktop shell](docs/desktop.md) | Noctalia and the look of the desktop        |
 | [1Password](docs/1password.md)   | SSH authentication and commit signing       |
-| [Gaming](docs/gaming.md)         | Steam, gamescope, Proton-GE                 |
+| [Gaming](docs/gaming.md)         | Steam, gamescope, Proton-GE, Ankama         |
 | [Releases](docs/releases.md)     | `cli-v*` and `img-v*` tags                  |
 
 ---

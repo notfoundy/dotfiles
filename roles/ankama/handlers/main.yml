@@ -1,0 +1,4 @@
+- name: Cleanup Ankama extraction
+  ansible.builtin.file:
+    path: "{{ ankama_extract_dir.path }}"
+    state: absent

@@ -1,6 +1,7 @@
 dbus-daemon
 dbus-tools
 flatpak
+fuse-libs
 fuzzel
 gnome-keyring
 gnome-keyring-pam

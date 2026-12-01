@@ -1,0 +1,72 @@
+- name: Ensure the AppImage directory exist
+  ansible.builtin.file:
+    path: "{{ appimage_dir }}"
+    state: directory
+    mode: "0755"
+
+# force: false, the launcher replaces its own file when it updates.
+- name: Download the Ankama Launcher
+  ansible.builtin.get_url:
+    url: https://launcher.cdn.ankama.com/installers/production/Ankama%20Launcher-Setup-x86_64.AppImage
+    dest: "{{ appimage_dir }}/ankama-launcher.AppImage"
+    mode: "0755"
+    force: false
+
+- name: Check the Ankama Launcher icon
+  ansible.builtin.stat:
+    path: "{{ ankama_icon }}"
+  register: ankama_icon_stat
+
+- name: Extract the Ankama Launcher icon
+  when: not ankama_icon_stat.stat.exists
+  block:
+    - name: Create the extraction directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: ankama
+      register: ankama_extract_dir
+      notify: Cleanup Ankama extraction
+
+    - name: Extract .DirIcon
+      ansible.builtin.command:
+        cmd: "{{ appimage_dir }}/ankama-launcher.AppImage --appimage-extract .DirIcon"
+        chdir: "{{ ankama_extract_dir.path }}"
+      changed_when: true
+
+    - name: Read .DirIcon
+      ansible.builtin.stat:
+        path: "{{ ankama_extract_dir.path }}/squashfs-root/.DirIcon"
+      register: ankama_diricon
+
+    # .DirIcon is usually a symlink to the real icon, absent from a partial extraction.
+    - name: Extract the icon .DirIcon points to
+      ansible.builtin.command:
+        cmd: "{{ appimage_dir }}/ankama-launcher.AppImage --appimage-extract {{ ankama_diricon.stat.lnk_target }}"
+        chdir: "{{ ankama_extract_dir.path }}"
+      when: ankama_diricon.stat.islnk
+      changed_when: true
+
+    - name: Ensure .local/share/icons exist
+      ansible.builtin.file:
+        path: "{{ ankama_icon | dirname }}"
+        state: directory
+        mode: "0755"
+
+    - name: Install the icon
+      ansible.builtin.copy:
+        src: "{{ ankama_extract_dir.path }}/squashfs-root/{{ ankama_diricon.stat.lnk_target if ankama_diricon.stat.islnk else '.DirIcon' }}"
+        dest: "{{ ankama_icon }}"
+        mode: "0644"
+        remote_src: true
+
+- name: Ensure .local/share/applications exist
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.local/share/applications"
+    state: directory
+    mode: "0755"
+
+- name: Add the Ankama Launcher desktop entry
+  ansible.builtin.template:
+    src: templates/ankama-launcher.desktop.j2
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/applications/ankama-launcher.desktop"
+    mode: "0644"

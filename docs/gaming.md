@@ -11,3 +11,12 @@ Upscaling, in the launch options:
 ```
 gamescope -W 1280 -H 720 -w 1920 -h 1080 -F fsr -f -- %command%
 ```
+
+## Ankama
+
+The `ankama` role downloads the Ankama Launcher AppImage into `~/Applications` (`appimage_dir` in
+`group_vars/all.yml`) and adds a desktop entry for the launcher (Super+D). The image ships
+`fuse-libs`, as the AppImage runtime needs `libfuse.so.2`.
+
+The role only installs: the launcher updates itself in place, so it never overwrites the file. To
+reinstall, delete `~/Applications/ankama-launcher.AppImage` and run `dotfiles -t ankama`.
