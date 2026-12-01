@@ -1,6 +1,7 @@
 dbus-daemon
 dbus-tools
 flatpak
+fuse
 fuse-libs
 fuzzel
 gnome-keyring
