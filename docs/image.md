@@ -24,8 +24,9 @@ Builder images are tagged with the hash of their inputs, so the daily build skip
 hour. If a Fedora update breaks their ABI, run the workflow by hand with **rebuild builders**.
 
 The stock update timer runs `bootc upgrade --apply`, which reboots on its own; it is overridden to
-only stage. Its schedule counts uptime, which stops during suspend, so it is replaced by a daily
-`Persistent=` one that catches up after boot or resume.
+only stage. Its schedule counts uptime, which stops during suspend, so it is replaced by an hourly
+`Persistent=` one that catches up after boot or resume. When NetworkManager finds no connection within
+a minute, the run is skipped rather than failed and waits for the next hour.
 
 ## Building locally
 
