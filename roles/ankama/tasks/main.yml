@@ -7,7 +7,7 @@
 # force: false, the launcher replaces its own file when it updates.
 - name: Download the Ankama Launcher
   ansible.builtin.get_url:
-    url: https://launcher.cdn.ankama.com/installers/production/Ankama%20Launcher-Setup-x86_64.AppImage
+    url: https://1486780578.rsc.cdn77.org/installers/production/linux/Ankama_Launcher_production_x86_64.AppImage
     dest: "{{ appimage_dir }}/ankama-launcher.AppImage"
     mode: "0755"
     force: false

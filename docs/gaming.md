@@ -14,7 +14,7 @@ gamescope -W 1280 -H 720 -w 1920 -h 1080 -F fsr -f -- %command%
 
 ## Ankama
 
-The `ankama` role downloads the Ankama Launcher AppImage into `~/Applications` (`appimage_dir` in
+The `ankama` role downloads the Ankama Launcher v2 AppImage into `~/Applications` (`appimage_dir` in
 `group_vars/all.yml`) and adds a desktop entry for the launcher (Super+D). The image ships
 `fuse` and `fuse-libs`, as the AppImage runtime needs `fusermount` and `libfuse.so.2`.
 
