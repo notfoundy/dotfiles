@@ -1,0 +1,73 @@
+- name: Check {{ appimage_name }}
+  ansible.builtin.stat:
+    path: "{{ appimage_path }}"
+  register: appimage_stat
+
+# The app updates its own file, so never download over it. get_url with force: false still sends
+# If-Modified-Since, which the Ankama CDN ignores: it would download the whole file on every run.
+- name: Download {{ appimage_name }}
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: "{{ appimage_path }}"
+    mode: "0755"
+  when: not appimage_stat.stat.exists
+
+- name: Check the {{ appimage_name }} icon
+  ansible.builtin.stat:
+    path: "{{ appimage_icon }}"
+  register: appimage_icon_stat
+
+- name: Extract the {{ appimage_name }} icon
+  when: not appimage_icon_stat.stat.exists
+  block:
+    - name: Create the extraction directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: "{{ item.id }}"
+      register: appimage_extract_dir
+
+    - name: Extract .DirIcon
+      ansible.builtin.command:
+        cmd: "{{ appimage_path }} --appimage-extract .DirIcon"
+        chdir: "{{ appimage_extract_dir.path }}"
+      changed_when: true
+
+    - name: Read .DirIcon
+      ansible.builtin.stat:
+        path: "{{ appimage_extract_dir.path }}/squashfs-root/.DirIcon"
+      register: appimage_diricon
+
+    # Tauri points .DirIcon to an absolute path on its build machine; the icon is at the AppDir root.
+    - name: Resolve the icon .DirIcon points to
+      ansible.builtin.set_fact:
+        appimage_icon_src: >-
+          {{ (appimage_diricon.stat.lnk_target | basename) if appimage_diricon.stat.lnk_target is abs
+             else appimage_diricon.stat.lnk_target }}
+      when: appimage_diricon.stat.islnk
+
+    # .DirIcon is usually a symlink to the real icon, absent from a partial extraction.
+    - name: Extract the icon .DirIcon points to
+      ansible.builtin.command:
+        cmd: "{{ appimage_path }} --appimage-extract {{ appimage_icon_src }}"
+        chdir: "{{ appimage_extract_dir.path }}"
+      when: appimage_diricon.stat.islnk
+      changed_when: true
+
+    - name: Install the icon
+      ansible.builtin.copy:
+        src: "{{ appimage_extract_dir.path }}/squashfs-root/{{ appimage_icon_src if appimage_diricon.stat.islnk else '.DirIcon' }}"
+        dest: "{{ appimage_icon }}"
+        mode: "0644"
+        remote_src: true
+  always:
+    - name: Cleanup the extraction directory
+      ansible.builtin.file:
+        path: "{{ appimage_extract_dir.path }}"
+        state: absent
+      when: appimage_extract_dir.path is defined
+
+- name: Add the {{ appimage_name }} desktop entry
+  ansible.builtin.template:
+    src: appimage.desktop.j2
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/applications/{{ item.id }}.desktop"
+    mode: "0644"

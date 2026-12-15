@@ -1,1 +1,9 @@
-ankama_icon: "{{ ansible_facts['user_dir'] }}/.local/share/icons/ankama-launcher.png"
+ankama_icon_dir: "{{ ansible_facts['user_dir'] }}/.local/share/icons"
+
+ankama_appimages:
+  - name: Ankama Launcher
+    id: ankama-launcher
+    url: https://1486780578.rsc.cdn77.org/installers/production/linux/Ankama_Launcher_production_x86_64.AppImage
+  - name: Ganymede
+    id: ganymede
+    url: https://github.com/GanymedeTeam/ganymede-app/releases/latest/download/Ganymede_amd64.AppImage
