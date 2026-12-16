@@ -33,3 +33,5 @@
   are blacklisted. On the IdeaPad Flex 5 14ARE05 the touchpad stops answering on I2C and
   closed-lid sleep wakes up by itself; tablet mode handling is the suspect. Delete the file and
   rebuild to undo.
+- **Flatpak updates**: a user timer (`flatpak-update.timer`, flatpak role) updates the user
+  Flatpak apps daily and removes unused runtimes; `Persistent=true` catches up after suspend.

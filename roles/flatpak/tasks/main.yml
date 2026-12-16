@@ -15,3 +15,30 @@
     - { name: 'Vesktop', flathub_name: 'dev.vencord.Vesktop' }
     - { name: 'Zen Browser', flathub_name: 'app.zen_browser.zen' }
     - { name: 'Thunderbird', flathub_name: 'org.mozilla.Thunderbird' }
+    - { name: 'Bottles', flathub_name: 'com.usebottles.bottles' }
+
+- name: Create the user systemd directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.config/systemd/user"
+    state: directory
+    mode: "0755"
+
+- name: Copy the Flatpak update units
+  ansible.builtin.copy:
+    src: "files/{{ item }}"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/systemd/user/{{ item }}"
+    mode: "0644"
+  loop:
+    - flatpak-update.service
+    - flatpak-update.timer
+  notify: Reload user systemd
+
+- name: Flush handlers before enabling the timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the Flatpak update timer
+  ansible.builtin.systemd_service:
+    name: flatpak-update.timer
+    enabled: true
+    state: started
+    scope: user

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily user Flatpak update
+
+[Timer]
+Unit=flatpak-update.service
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

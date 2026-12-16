@@ -1,0 +1,13 @@
+[Unit]
+Description=Update user Flatpak applications and remove unused runtimes
+Documentation=man:flatpak(1)
+Wants=network-online.target
+After=network-online.target
+ConditionACPower=true
+
+[Service]
+Type=oneshot
+Environment=XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share:/usr/share
+ExecStart=/usr/bin/flatpak --system update -y --noninteractive
+ExecStart=/usr/bin/flatpak --system uninstall --unused -y --noninteractive
+Nice=10
